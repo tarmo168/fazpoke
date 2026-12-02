@@ -80,10 +80,10 @@ test("players with no recorded result follow every ranked row", () => {
 
   const guy = model.standings.find((player) => player.id === "guy");
   assert.equal(guy.recorded, true);
-  assert.equal(guy.sessionsPlayed, 1);
-  assert.equal(guy.net, 5);
-  assert.equal(boardRowText(guy).sessions, "1");
-  assert.deepEqual(cumulativeNets(guy), [405, 5]);
+  assert.equal(guy.sessionsPlayed, 2);
+  assert.equal(guy.net, -195);
+  assert.equal(boardRowText(guy).sessions, "2");
+  assert.deepEqual(cumulativeNets(guy), [405, 5, -195]);
 
   const bySessions = leaderboardOrder(model.standings, model.unrecorded, "sessionsPlayed", "asc");
   assert.equal(bySessions[0].id, "kristian");
@@ -144,22 +144,22 @@ test("one session marks every recorded player new and leaves blanks alone", () =
   const model = buildModel(players, sessions);
   const moves = rankMoves(model.standings, model.sessions);
   assert.equal(moves.size, model.standings.length);
-  assert.deepEqual(moves.get("fah"), { change: "up", places: 6 });
-  assert.deepEqual(moves.get("tae"), { change: "down", places: 1 });
-  assert.deepEqual(moves.get("will"), { change: "up", places: 1 });
-  assert.deepEqual(moves.get("zack"), { change: "down", places: 2 });
+  assert.deepEqual(moves.get("fah"), { change: "flat", places: 0 });
+  assert.deepEqual(moves.get("tae"), { change: "flat", places: 0 });
+  assert.deepEqual(moves.get("zack"), { change: "up", places: 1 });
+  assert.deepEqual(moves.get("will"), { change: "down", places: 1 });
   assert.deepEqual(moves.get("taam"), { change: "flat", places: 0 });
-  assert.deepEqual(moves.get("dom"), { change: "down", places: 3 });
-  assert.deepEqual(moves.get("kristian"), { change: "new", places: 0 });
-  assert.deepEqual(moves.get("guy"), { change: "down", places: 2 });
-  assert.deepEqual(moves.get("na"), { change: "new", places: 0 });
-  assert.deepEqual(moves.get("him"), { change: "down", places: 2 });
-  assert.deepEqual(moves.get("james"), { change: "down", places: 2 });
-  assert.deepEqual(moves.get("eye"), { change: "up", places: 1 });
-  assert.deepEqual(moves.get("bank"), { change: "down", places: 2 });
-  assert.deepEqual(moves.get("golf"), { change: "down", places: 2 });
-  assert.deepEqual(moves.get("wilson"), { change: "down", places: 1 });
-  assert.deepEqual(moves.get("tip"), { change: "down", places: 6 });
+  assert.deepEqual(moves.get("kristian"), { change: "up", places: 1 });
+  assert.deepEqual(moves.get("dom"), { change: "down", places: 1 });
+  assert.deepEqual(moves.get("na"), { change: "up", places: 1 });
+  assert.deepEqual(moves.get("guy"), { change: "down", places: 1 });
+  assert.deepEqual(moves.get("him"), { change: "flat", places: 0 });
+  assert.deepEqual(moves.get("james"), { change: "flat", places: 0 });
+  assert.deepEqual(moves.get("eye"), { change: "flat", places: 0 });
+  assert.deepEqual(moves.get("bank"), { change: "flat", places: 0 });
+  assert.deepEqual(moves.get("golf"), { change: "flat", places: 0 });
+  assert.deepEqual(moves.get("wilson"), { change: "flat", places: 0 });
+  assert.deepEqual(moves.get("tip"), { change: "flat", places: 0 });
   for (const player of model.unrecorded) assert.equal(moves.has(player.id), false);
 });
 
@@ -372,13 +372,13 @@ test("badges award ties, cap at two, and name the live chip leader, fish, and mo
   const model = buildModel(players, sessions);
   const live = awardBadges(model.standings);
   assert.deepEqual(ids(live, "fah"), ["chip", "win"]);
-  assert.deepEqual(ids(live, "taam"), ["consistent"]);
+  assert.deepEqual(ids(live, "bank"), ["consistent"]);
   assert.deepEqual(ids(live, "tip"), ["fish"]);
   const fish = live.get("tip")[0];
   assert.equal(fish.mark, "🐟");
   assert.equal(fish.label, "Fish");
   assert.equal(fish.title, "Lowest total earnings.");
-  for (const id of ["dom", "will", "guy", "him", "james", "golf", "eye", "zack", "bank", "tae", "na", "kristian", "wilson"]) {
+  for (const id of ["dom", "will", "guy", "him", "james", "golf", "eye", "zack", "taam", "tae", "na", "kristian", "wilson"]) {
     assert.deepEqual(ids(live, id), []);
   }
   for (const player of model.unrecorded) assert.equal(live.has(player.id), false);
@@ -545,11 +545,11 @@ test("fish and rank use total earnings when a dealer has no sessions played", ()
 test("a dealer button marks anyone who dealt, including 0 sessions played", () => {
   const model = buildModel(players, sessions);
   const guy = model.standings.find((player) => player.id === "guy");
-  assert.equal(guy.sessionsPlayed, 1);
+  assert.equal(guy.sessionsPlayed, 2);
   assert.equal(guy.recorded, true);
   assert.equal(hasDealt(guy), true);
   assert.equal(boardRowText(guy).ranked, true);
-  assert.equal(boardRowText(guy).sessions, "1");
+  assert.equal(boardRowText(guy).sessions, "2");
   const kristian = model.standings.find((player) => player.id === "kristian");
   assert.equal(kristian.sessionsPlayed, 0);
   assert.equal(kristian.recorded, true);

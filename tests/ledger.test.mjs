@@ -13,19 +13,21 @@ test("roster and the recorded sessions match the sheet", () => {
   assert.deepEqual(players.map((player) => player.name), [
     "Taam", "Bank", "Chase", "Fah", "JJ", "Dom", "Na", "Tip", "Will", "Zack", "Guy", "Golf", "Eye", "James", "Wilson", "Him", "Tae", "Kristian",
   ]);
-  assert.equal(sessions.length, 3);
+  assert.equal(sessions.length, 4);
   assert.equal(sessions[0].label, "Session 1");
   assert.equal(sessions[0].date, "2026-11-06");
   assert.equal(sessions[1].label, "Session 2");
   assert.equal(sessions[1].date, "2026-11-13");
   assert.equal(sessions[2].label, "Session 3");
   assert.equal(sessions[2].date, "2026-11-18");
+  assert.equal(sessions[3].label, "Session 4");
+  assert.equal(sessions[3].date, "2026-11-27");
   const ids = new Set(players.map((player) => player.id));
   for (const session of sessions) {
     for (const entry of session.entries) assert.equal(ids.has(entry.playerId), true);
   }
   const blob = JSON.stringify(players) + JSON.stringify(sessions);
-  assert.deepEqual(blob.match(/\d{4}-\d{2}-\d{2}/g), ["2026-11-06", "2026-11-13", "2026-11-18"]);
+  assert.deepEqual(blob.match(/\d{4}-\d{2}-\d{2}/g), ["2026-11-06", "2026-11-13", "2026-11-18", "2026-11-27"]);
   assert.equal(/vpip|hourly/i.test(blob), false);
 });
 
@@ -34,18 +36,18 @@ test("session 1 totals and the break-even stay exact", () => {
   assert.equal(model.sessions[0].buyIn, 3700);
   assert.equal(model.sessions[0].net, 0);
   assert.equal(model.sessions[0].totalEarnings, 1790);
-  assert.equal(model.totals.sessions, 3);
-  assert.equal(model.totals.buyIn, 18300);
+  assert.equal(model.totals.sessions, 4);
+  assert.equal(model.totals.buyIn, 19100);
   assert.equal(model.totals.net, 0);
-  assert.equal(model.totals.totalEarnings, 10460);
+  assert.equal(model.totals.totalEarnings, 11060);
   assert.equal(model.standings.reduce((sum, player) => sum + player.net, 0), 0);
-  assert.equal(model.standings.reduce((sum, player) => sum + player.buyIn, 0), 18300);
+  assert.equal(model.standings.reduce((sum, player) => sum + player.buyIn, 0), 19100);
 
   const taam = model.standings.find((player) => player.id === "taam");
   assert.equal(taam.net, 490);
   assert.equal(taam.buyIn, 2400);
   assert.equal(taam.sessionsPlayed, 3);
-  assert.deepEqual(taam.points.map((point) => point.kind), ["baseline", "played", "played", "played"]);
+  assert.deepEqual(taam.points.map((point) => point.kind), ["baseline", "played", "played", "played", "carried"]);
   assert.equal(taam.points[1].value, 0);
   assert.equal(taam.points[1].delta, 0);
   assert.equal(taam.points[2].value, 735);
@@ -72,9 +74,9 @@ test("session 1 totals and the break-even stay exact", () => {
   const absent = new Set(sessions[1].entries.map((entry) => entry.playerId));
   for (const id of ["chase", "jj", "dom", "na", "tip"]) assert.equal(absent.has(id), false);
   const dom = model.standings.find((player) => player.id === "dom");
-  assert.equal(dom.sessionsPlayed, 2);
-  assert.equal(dom.net, 355);
-  assert.deepEqual(dom.history.map((item) => item.sessionId), ["session-1", "session-3"]);
+  assert.equal(dom.sessionsPlayed, 3);
+  assert.equal(dom.net, 155);
+  assert.deepEqual(dom.history.map((item) => item.sessionId), ["session-1", "session-3", "session-4"]);
   const tip = model.standings.find((player) => player.id === "tip");
   assert.equal(tip.sessionsPlayed, 2);
   assert.equal(tip.net, -1850);
@@ -114,18 +116,18 @@ test("leaderboard orders by total earnings, then sessions", () => {
   const model = buildModel(players, sessions);
   const byEarnings = sortStandings(model.standings, "net", "desc");
   assert.deepEqual(byEarnings.map((player) => player.id), [
-    "fah", "tae", "will", "zack", "taam", "dom", "kristian", "guy", "na", "him", "james", "eye", "bank", "golf", "wilson", "tip",
+    "fah", "tae", "zack", "will", "taam", "kristian", "dom", "na", "guy", "him", "james", "eye", "bank", "golf", "wilson", "tip",
   ]);
   assert.deepEqual(byEarnings.map((player) => player.net), [
-    2475, 1915, 880, 565, 490, 355, 275, 5, 0, -260, -400, -850, -1000, -1200, -1400, -1850,
+    2475, 1915, 1165, 880, 490, 275, 155, 0, -195, -260, -400, -850, -1200, -1200, -1400, -1850,
   ]);
   assert.deepEqual(byEarnings.map((player) => player.sessionsPlayed), [
-    3, 1, 2, 3, 3, 2, 0, 1, 1, 1, 1, 2, 2, 1, 1, 2,
+    3, 1, 4, 2, 3, 0, 3, 1, 2, 1, 1, 2, 3, 1, 1, 2,
   ]);
 
   const bySessions = sortStandings(model.standings, "sessionsPlayed", "desc");
   assert.deepEqual(bySessions.map((player) => player.id), [
-    "fah", "zack", "taam", "will", "dom", "eye", "bank", "tip", "tae", "guy", "na", "him", "james", "golf", "wilson", "kristian",
+    "zack", "fah", "taam", "dom", "bank", "will", "guy", "eye", "tip", "tae", "na", "him", "james", "golf", "wilson", "kristian",
   ]);
   assert.equal(bySessions.at(-1).sessionsPlayed, 0);
   assert.equal(bySessions.at(-1).recorded, true);
@@ -296,22 +298,26 @@ test("session 2 keeps Guy's dealer earnings off the session count", () => {
   assert.equal(guy.name, "Guy");
   assert.equal(guy.photo, "assets/players/guy.png");
   assert.equal(guy.recorded, true);
-  assert.equal(guy.sessionsPlayed, 1);
-  assert.equal(guy.net, 5);
-  assert.equal(guy.buyIn, 400);
+  assert.equal(guy.sessionsPlayed, 2);
+  assert.equal(guy.net, -195);
+  assert.equal(guy.buyIn, 600);
   assert.equal(guy.best, 405);
   assert.equal(guy.worst, -400);
-  assert.equal(guy.history.length, 2);
+  assert.equal(guy.history.length, 3);
   assert.equal(guy.history[0].dealer, true);
   assert.equal(guy.history[0].sessionId, "session-2");
   assert.equal(guy.history[1].dealer, false);
   assert.equal(guy.history[1].sessionId, "session-3");
   assert.equal(guy.history[1].net, -400);
+  assert.equal(guy.history[2].dealer, false);
+  assert.equal(guy.history[2].sessionId, "session-4");
+  assert.equal(guy.history[2].net, -200);
   assert.deepEqual(guy.points.map((point) => [point.kind, point.value, point.dealer]), [
     ["baseline", 0, false],
     ["carried", 0, false],
     ["played", 405, true],
     ["played", 5, false],
+    ["played", -195, false],
   ]);
   assert.equal(model.unrecorded.some((player) => player.id === "guy"), false);
 
@@ -361,6 +367,7 @@ test("session 3 keeps Kristian's dealer earnings off the session count", () => {
     ["carried", 0, false],
     ["carried", 0, false],
     ["played", 275, true],
+    ["carried", 275, false],
   ]);
   assert.equal(model.unrecorded.some((player) => player.id === "kristian"), false);
 
@@ -370,6 +377,45 @@ test("session 3 keeps Kristian's dealer earnings off the session count", () => {
   assert.equal(na.buyIn, 500);
   const absent = new Set(sessions[2].entries.map((entry) => entry.playerId));
   for (const id of ["will", "bank", "chase", "jj", "golf", "james", "wilson", "him", "tae"]) {
+    assert.equal(absent.has(id), false);
+  }
+});
+
+test("session 4 has no dealer and the recorded nets sum to 0", () => {
+  const model = buildModel(players, sessions);
+  const night = model.sessions[3];
+  assert.equal(night.id, "session-4");
+  assert.equal(night.label, "Session 4");
+  assert.equal(night.date, "2026-11-27");
+  assert.equal(night.buyIn, 800);
+  assert.equal(night.net, 0);
+  assert.equal(night.totalEarnings, 600);
+  assert.equal(night.rows.reduce((sum, row) => sum + row.net, 0), 0);
+  assert.equal(night.rows.some((row) => row.dealer), false);
+  assert.deepEqual(night.rows.map((row) => [row.playerId, row.buyIn, row.net, row.recorded, row.dealer]), [
+    ["zack", 200, 600, true, false],
+    ["bank", 200, -200, true, false],
+    ["dom", 200, -200, true, false],
+    ["guy", 200, -200, true, false],
+  ]);
+
+  const zack = model.standings.find((player) => player.id === "zack");
+  assert.equal(zack.net, 1165);
+  assert.equal(zack.sessionsPlayed, 4);
+  assert.equal(zack.buyIn, 2200);
+  const bank = model.standings.find((player) => player.id === "bank");
+  assert.equal(bank.net, -1200);
+  assert.equal(bank.sessionsPlayed, 3);
+  assert.equal(bank.buyIn, 1200);
+  const dom = model.standings.find((player) => player.id === "dom");
+  assert.equal(dom.net, 155);
+  assert.equal(dom.sessionsPlayed, 3);
+  const guy = model.standings.find((player) => player.id === "guy");
+  assert.equal(guy.net, -195);
+  assert.equal(guy.sessionsPlayed, 2);
+
+  const absent = new Set(sessions[3].entries.map((entry) => entry.playerId));
+  for (const id of ["taam", "chase", "fah", "jj", "na", "tip", "will", "golf", "eye", "james", "wilson", "him", "tae", "kristian"]) {
     assert.equal(absent.has(id), false);
   }
 });
