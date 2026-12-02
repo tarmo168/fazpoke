@@ -49,5 +49,16 @@
       { "playerId": "tip", "buyIn": 1500, "net": -1450 },
       { "playerId": "kristian", "buyIn": 0, "net": 275, "dealer": true }
     ]
+  },
+  {
+    "id": "session-4",
+    "label": "Session 4",
+    "date": "2026-11-27",
+    "entries": [
+      { "playerId": "zack", "buyIn": 200, "net": 600 },
+      { "playerId": "bank", "buyIn": 200, "net": -200 },
+      { "playerId": "dom", "buyIn": 200, "net": -200 },
+      { "playerId": "guy", "buyIn": 200, "net": -200 }
+    ]
   }
 ]
