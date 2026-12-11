@@ -60,5 +60,19 @@
       { "playerId": "dom", "buyIn": 200, "net": -200 },
       { "playerId": "guy", "buyIn": 200, "net": -200 }
     ]
+  },
+  {
+    "id": "session-5",
+    "label": "Session 5",
+    "date": "2026-12-11",
+    "entries": [
+      { "playerId": "taam", "buyIn": 200, "net": 1845 },
+      { "playerId": "fah", "buyIn": 400, "net": 75 },
+      { "playerId": "kristian", "buyIn": 200, "net": -20 },
+      { "playerId": "dom", "buyIn": 200, "net": -200 },
+      { "playerId": "zack", "buyIn": 500, "net": -500 },
+      { "playerId": "guy", "buyIn": 600, "net": -600 },
+      { "playerId": "will", "buyIn": 600, "net": -600 }
+    ]
   }
 ]
