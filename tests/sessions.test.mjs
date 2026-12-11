@@ -14,22 +14,24 @@ import {
 const players = JSON.parse(readFileSync(new URL("../data/players.json", import.meta.url), "utf8"));
 const sessions = JSON.parse(readFileSync(new URL("../data/sessions.json", import.meta.url), "utf8"));
 
-test("session 4 is the latest night and is headed 27 Nov 2026", () => {
+test("session 5 is the latest night and is headed 11 Dec 2026", () => {
   assert.equal(sessions[0].date, "2026-11-06");
   assert.equal(sessions[1].date, "2026-11-13");
   assert.equal(sessions[2].date, "2026-11-18");
   assert.equal(sessions[3].date, "2026-11-27");
+  assert.equal(sessions[4].date, "2026-12-11");
   const model = buildModel(players, sessions);
   const page = sessionPage(model.sessions, "");
-  assert.equal(page.session.id, "session-4");
-  assert.equal(page.heading, "Session 4 · 27 Nov 2026");
+  assert.equal(page.session.id, "session-5");
+  assert.equal(page.heading, "Session 5 · 11 Dec 2026");
   assert.equal(page.showTabs, true);
-  assert.equal(page.session.totalEarnings, 600);
+  assert.equal(page.session.totalEarnings, 1920);
   assert.deepEqual(page.tabs.map((tab) => [tab.label, tab.ariaLabel, tab.selected, tab.hash]), [
     ["6 Nov", "Session 1, 6 Nov 2026", false, "#/sessions/1"],
     ["13 Nov", "Session 2, 13 Nov 2026", false, "#/sessions/2"],
     ["18 Nov", "Session 3, 18 Nov 2026", false, "#/sessions/3"],
-    ["27 Nov", "Session 4, 27 Nov 2026", true, "#/sessions/4"],
+    ["27 Nov", "Session 4, 27 Nov 2026", false, "#/sessions/4"],
+    ["11 Dec", "Session 5, 11 Dec 2026", true, "#/sessions/5"],
   ]);
   const first = sessionPage(model.sessions, "1");
   assert.equal(first.heading, "Session 1 · 6 Nov 2026");
@@ -40,6 +42,9 @@ test("session 4 is the latest night and is headed 27 Nov 2026", () => {
   const third = sessionPage(model.sessions, "3");
   assert.equal(third.heading, "Session 3 · 18 Nov 2026");
   assert.equal(third.session.totalEarnings, 3450);
+  const fourth = sessionPage(model.sessions, "4");
+  assert.equal(fourth.heading, "Session 4 · 27 Nov 2026");
+  assert.equal(fourth.session.totalEarnings, 600);
   assert.equal(model.byId.get("dom").history[0].date, "2026-11-06");
   assert.equal(sessionHeading(model.byId.get("dom").history[0]), "Session 1 · 6 Nov 2026");
   assert.equal(sessionHeading(model.byId.get("guy").history[0]), "Session 2 · 13 Nov 2026");
